@@ -44,10 +44,10 @@ export default function UploadForm({notes, edit, loading, generate}: {
     setError('')
     setReading(true)
     try {
-      if (file.size > (file.type.startsWith('image/') ? 5 : 10)*1024**2) throw Error('Choose a smaller file. Documents can be up to 10 MB and images up to 5 MB.')
+      if (file.size > (file.type.startsWith('image/') ? 5 : 25)*1024**2) throw Error('Choose a smaller file. Documents can be up to 25 MB and images up to 5 MB.')
       const text = await uploadNotes(file)
       const combined = [notes.trim(),text].filter(Boolean).join('\n\n')
-      if (combined.length > 30000) throw Error('Combined notes exceed 30,000 characters. Try a shorter section.')
+      if (combined.length > 1_000_000) throw Error('Combined notes exceed 1,000,000 characters. Remove an earlier upload or use a smaller document.')
       edit(combined)
       setName(file.name)
     } catch (e) { setError((e as Error).message) }
@@ -71,12 +71,12 @@ export default function UploadForm({notes, edit, loading, generate}: {
         onDrop={e=>{e.preventDefault();read(e.dataTransfer.files[0])}}>
         <span className="upload-icon"><CloudUpload size={26} strokeWidth={1.7}/></span>
         <span>{reading ? 'Reading your file…' : <><b>Choose a file</b> or drag it here</>}</span>
-        <small>PDF, DOC, DOCX up to 10 MB · Images up to 5 MB</small>
+        <small>PDF, DOC, DOCX up to 25 MB · Images up to 5 MB</small>
       </button>
       {name && <p className="filename">Imported {name}</p>}
       {error && <p role="alert">{error}</p>}
-      <div className="row note-label"><label htmlFor="syllabus-text">{notes ? 'Your notes' : 'Or paste your notes'}</label><small>{notes.length.toLocaleString()} / 30,000</small></div>
-      <textarea id="syllabus-text" maxLength={30000} placeholder="Paste your syllabus, lecture notes or chapter outline here…" value={notes}
+      <div className="row note-label"><label htmlFor="syllabus-text">{notes ? 'Your notes' : 'Or paste your notes'}</label><small>{notes.length.toLocaleString()} / 1,000,000</small></div>
+      <textarea id="syllabus-text" maxLength={1_000_000} placeholder="Paste your syllabus, lecture notes or chapter outline here…" value={notes}
         onChange={e=>{edit(e.target.value);setError('')}}/>
       <div className="steps"><Stepper days value={days} change={setDays}/><Stepper value={hours} change={setHours}/></div>
       <button id="generate-btn" className="primary btn">{loading ? 'Preparing…' : 'Create study plan'}<ArrowRight size={18}/></button>

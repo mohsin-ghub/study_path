@@ -45,6 +45,13 @@ class StudyTests(unittest.TestCase):
         self.state = response.json()
         return self.state
 
+    def test_large_plan(self):
+        text = "\n".join(f"Chapter {i}: Mechanics\n" + "Study momentum. " * 25 for i in range(150))
+        result = self.create(text=text)
+        self.assertEqual(result["notes"], text.strip())
+        self.assertEqual(len(result["topics"]), 60)
+        self.assertIn("Mechanics", result["topics"][-1]["title"])
+
     def test_headings(self):
         topics = parse_syllabus("Start here\n" + NOTES)
         self.assertEqual([t.title for t in topics], ["Introduction", "Energy", "Forces"])

@@ -20,7 +20,8 @@ class NotesTests(unittest.TestCase):
     def upload(self, name, data):
         return self.client.post("/upload-notes", files={"file": (name, data)})
 
-    def test_pdf(self):
+    @staticmethod
+    def pdf_bytes(text):
         pdf = PdfWriter()
         page = pdf.add_blank_page(400, 400)
         font = DictionaryObject({NameObject("/Type"): NameObject("/Font"),
@@ -28,11 +29,15 @@ class NotesTests(unittest.TestCase):
                                  NameObject("/BaseFont"): NameObject("/Helvetica")})
         page["/Resources"][NameObject("/Font")] = DictionaryObject({NameObject("/F1"): font})
         stream = DecodedStreamObject()
-        stream.set_data(b"BT /F1 12 Tf 30 350 Td (Notes on inertia) Tj ET")
+        stream.set_data(b"BT /F1 12 Tf 30 350 Td (" + text.encode("ascii") + b") Tj ET")
         page[NameObject("/Contents")] = stream
         data = io.BytesIO()
         pdf.write(data)
-        self.assertEqual(self.upload("notes.PDF", data.getvalue()).json()["text"], "Notes on inertia")
+        return data.getvalue()
+
+    def test_pdf(self):
+        text = "Inertia is resistance to a change of motion. " * 800 + "Final paragraph."
+        self.assertEqual(self.upload("notes.PDF", self.pdf_bytes(text)).json()["text"], text)
 
     def test_word(self):
         data = io.BytesIO()
@@ -53,18 +58,29 @@ class NotesTests(unittest.TestCase):
         self.assertEqual(self.upload("script.js", b"invalid").status_code, 415)
 
     @patch("modules.notes.httpx.post")
-    def test_offline(self, post):
-        for query in ("summarize", "gravity"):
-            r = self.client.post("/chat", json={"notes":"Gravity attracts matter.", "question":query})
-            self.assertIn("Gravity", r.json()["answer"])
+    @patch("modules.notes.gemini_settings", return_value=(None, "test"))
+    def test_no_fallback(self, settings, post):
+        data = {"notes": "Gravity attracts matter.", "question": "Summarize"}
+        self.assertEqual(self.client.post("/chat", json=data).status_code, 503)
+        self.assertEqual(self.client.post("/chat", json={**data, "cloud":False}).status_code, 422)
         post.assert_not_called()
+
+    @patch("modules.notes.gemini_settings", return_value=("test", "model"))
+    @patch("modules.notes.generate", side_effect=["first", "last", "combined"])
+    def test_long_chat(self, generate, settings):
+        text = "Study matter. " * 20000 + "End of document."
+        r = self.client.post("/chat", json={"notes":text, "question":"Summarize"})
+        self.assertEqual(r.json(), {"answer":"combined"})
+        calls = generate.call_args_list
+        self.assertEqual("".join(c.args[3] for c in calls[:-1]), text)
+        self.assertIn("last", calls[-1].args[3])
 
     @patch.dict(os.environ, GEMINI_API_KEY="example")
     @patch("modules.notes.httpx.post")
     def test_chat(self, post):
         post.return_value = httpx.Response(200, request=httpx.Request("POST", "https://example.org"),
             json={"candidates":[{"content":{"parts":[{"text":"It is a force."}]}}]})
-        data = {"cloud":True, "notes":"Gravity attracts matter.", "question":"Explain it",
+        data = {"notes":"Gravity attracts matter.", "question":"Explain it",
                 "history":[{"question":"What is this about?", "answer":"Gravity"}]}
         self.assertEqual(self.client.post("/chat", json=data).json()["answer"], "It is a force.")
         self.assertIn("Gravity attracts", str(post.call_args.kwargs["json"]))

@@ -58,7 +58,7 @@ def _estimate_weight(content: str, subtopics: list[str]) -> float:
     return round(1.0 + word_count / 100 + sub_count * 0.5, 2)
 
 
-def parse_syllabus(text: str) -> List[Topic]:
+def parse_syllabus(text: str, max_topics: int = 100) -> List[Topic]:
     """Parse raw syllabus text into a list of Topic objects."""
     lines = text.splitlines()
     topics: list[Topic] = []
@@ -137,5 +137,19 @@ def parse_syllabus(text: str) -> List[Topic]:
             )
         )
 
-    return topics
+    if len(topics) <= max_topics:
+        return topics
 
+    # PDFs often contain numbered lines and running headers. Keep adjacent
+    # sections together so the review day still fits the daily minute budget.
+    grouped = []
+    for i in range(max_topics):
+        group = topics[i * len(topics) // max_topics:(i + 1) * len(topics) // max_topics]
+        content = "\n".join(t.content for t in group)
+        bullets = [b for t in group for b in t.subtopics]
+        title = group[0].title[:80]
+        if len(group) > 1:
+            title += " – " + group[-1].title[:80]
+        grouped.append(Topic(id=i+1, title=title, content=content, subtopics=bullets,
+                             weight=_estimate_weight(content, bullets)))
+    return grouped

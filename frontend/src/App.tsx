@@ -76,9 +76,9 @@ export default function App() {
     {help && <dialog ref={el=>{if(el && !el.open)el.showModal()}} onClose={()=>setHelp(false)}>
       <div className="row"><h2>Using Study Path</h2><button aria-label="Close" onClick={()=>setHelp(false)}><X size={20}/></button></div>
       <p>Upload text-based PDFs or Word documents, paste notes, or use a photo for OCR. Check the extracted text before creating your schedule. Editing notes clears the chat.</p>
-      <p>Local mode finds passages and extracts key sentences. To enable AI chat, get a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Gemini API key</a> and add it to <code>backend/.env</code>.</p>
+      <p>The assistant uses Gemini for every message. Get a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Gemini API key</a> and add it to <code>backend/.env</code>.</p>
       <pre>GEMINI_API_KEY=your_key_here</pre>
-      <p>Restart the backend, reload, then select Use Gemini. Save your draft first. Google applies usage limits and may use free-tier content to improve its services. Avoid sending sensitive notes.</p>
+      <p>Save the file and return to the tab. Google applies usage limits and may use free-tier content to improve its services. Avoid sending sensitive notes.</p>
     </dialog>}
   </>
 }

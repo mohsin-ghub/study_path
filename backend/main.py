@@ -12,7 +12,7 @@ from PIL import Image
 from pydantic import BaseModel, Field, StringConstraints
 from typing import Annotated
 
-from modules.notes import router
+from modules.notes import MAX_NOTES, router
 from modules.ocr import extract_text_from_image
 from modules.parser import parse_syllabus
 from modules.planner import schedule
@@ -26,7 +26,7 @@ Token = Annotated[str, Header(alias="X-Plan-Key", min_length=32, max_length=64)]
 
 
 class Request(BaseModel):
-    syllabus_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=30000)]
+    syllabus_text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=MAX_NOTES)]
     days_left: int = Field(ge=1, le=365)
     hours_per_day: float = Field(ge=0.5, le=24)
 
@@ -77,10 +77,8 @@ def public(state):
 
 @app.post("/generate-plan")
 def generate_plan(req: Request):
-    parsed = parse_syllabus(req.syllabus_text)
     minutes = round(req.hours_per_day * 60)
-    if len(parsed) > min(minutes, 100):
-        raise HTTPException(422, f"Use at most {min(minutes, 100)} topics to fit daily review.")
+    parsed = parse_syllabus(req.syllabus_text, max_topics=min(minutes, 100))
     vocabulary = terms(req.syllabus_text)[:400]
     topics = [dict(id=t.id, title=t.title or "Notes", weight=t.weight, subtopics=t.subtopics,
                    summary=generate_summary(t.title, t.content), quiz=generate_quiz(t, vocabulary),
