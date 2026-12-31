@@ -18,8 +18,8 @@ export async function api<T = Plan>(path: string, key?: string, body?: object, m
   return response.json()
 }
 
-export async function uploadImage(file: File) {
+export async function uploadNotes(file: File) {
   const form = new FormData()
   form.append('file', file)
-  return (await api<{text:string}>('upload-image', undefined, form)).text
+  return (await api<{text:string}>(file.type.startsWith('image/') ? 'upload-image' : 'upload-notes', undefined, form)).text
 }

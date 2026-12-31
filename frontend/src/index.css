@@ -1,87 +1,116 @@
+﻿@import '@fontsource-variable/dm-sans/index.css';
+@import '@fontsource/lora/latin-500.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ── Global resets & base ────────────────────────────────────────── */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+:root{--ink:#203633;--muted:#596d69;--green:#176554;--rule:#dbe3df;--mint:#edf6f1;--serif:'Lora',Georgia,serif}
+body{margin:0;background:#f8f9f5;color:var(--ink);font:15px/1.5 'DM Sans Variable',sans-serif}
+button,a,input,textarea{transition:background-color .18s,border-color .18s,color .18s}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #94caba;outline-offset:2px}
+button,a{cursor:pointer}
+.wrap{width:min(1100px,92%);margin:auto}
+.row,nav,.logo,nav button,nav a,.btn,.link,h2,.step label{display:flex;align-items:center;gap:9px}
+.row{justify-content:space-between}
+.top{background:white;border-bottom:1px solid var(--rule)}
+.top .wrap{min-height:74px}
+.logo{font:500 23px var(--serif);letter-spacing:-.8px;gap:11px}
+.logo span,.upload-icon,.composer form button{display:grid;place-items:center;border-radius:10px;background:var(--green);color:white;width:37px;height:37px}
+nav{gap:28px;font-size:14px;font-weight:550;color:#475f59}
+nav button:hover,nav a:hover,.link:hover{color:var(--green);text-decoration:underline}
+h1{font:500 clamp(32px,3vw,43px)/1.2 var(--serif);letter-spacing:-1.35px;margin:42px 0 9px}
+.intro{color:var(--muted);font-size:16px;margin-bottom:29px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(340px,1fr);gap:26px;align-items:start;padding-bottom:48px}
+.paper,.glass,dialog{background:white;border:1px solid var(--rule);border-radius:18px;box-shadow:0 3px 7px #18332505}
+.editor{padding:28px 30px}
+fieldset{min-width:0}
+h2{font-size:19px;font-weight:650;letter-spacing:-.45px}
+.link,.filename{color:var(--green);font-size:13px;font-weight:600;gap:6px}
+.filename{margin-top:8px;overflow-wrap:anywhere}
+.drop{width:100%;margin-top:20px;border:1.5px dashed #8bb7a9;border-radius:12px;background:#f4faf6;display:flex;align-items:center;flex-direction:column;padding:22px 6px;gap:4px}
+.drop>*{pointer-events:none}
+.drop:hover,.drop.over{background:#e5f4eb;border-color:var(--green)}
+.drop b{color:var(--green);font-weight:650}
+.upload-icon{color:var(--green);background:#deefe6;width:45px;height:45px;border-radius:50%;margin-bottom:6px}
+small{font-size:12px;color:var(--muted)}
+label{font-size:14px;font-weight:600}
+.note-label{margin:21px 0 9px}
+textarea,.step>div,.composer form{border:1px solid #cfdad5;border-radius:10px}
+textarea{width:100%;display:block;min-height:120px;resize:vertical;padding:14px;font-size:14px}
+::placeholder{color:#71827f!important}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:22px 0 25px}
+.step>div{margin-top:9px;display:flex;align-items:center;padding:4px}
+.step label svg,h2 svg,.welcome button svg{color:var(--green)}
+.step button{padding:10px;border-radius:6px;color:var(--green)}
+.step button:hover{background:var(--mint)}
+.step input{text-align:center;min-width:0;width:100%;font-weight:600;appearance:textfield}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{appearance:none}
+.btn{display:inline-flex;justify-content:center;border:1px solid #bfd2cb;border-radius:9px;padding:8px 13px;color:var(--green);font-size:14px;font-weight:600}
+.btn:hover{background:var(--mint)}
+.btn.primary,.btn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.primary:hover,.btn[aria-pressed=true]:hover,.composer form button:hover{background:#124e43}
+#generate-btn{width:100%;padding:13px;font-size:15px}
+.tutor{position:sticky;top:18px;display:flex;flex-direction:column;height:591px;max-height:calc(100vh - 36px);min-height:490px;overflow:hidden}
+.tutor-title{padding:22px 24px;border-bottom:1px solid var(--rule)}
+.thread{padding:20px 25px;flex:1;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere}
+.welcome{text-align:center}
+.books{width:192px;margin:2px auto 12px}
+h3{font:500 22px var(--serif);letter-spacing:-.4px}
+.welcome p{font-size:14px;max-width:275px;color:var(--muted);margin:9px auto 22px}
+.welcome button{display:flex;align-items:center;text-align:left;gap:12px;width:100%;font-size:14px;font-weight:550;background:#f6f8f4;border-radius:10px;margin-top:9px;padding:13px}
+.welcome button:hover{background:var(--mint)}
+.welcome button svg{width:18px;height:18px}
+.welcome button svg:last-child{margin-left:auto;color:var(--muted)}
+.composer{padding:15px 24px 23px;border-top:1px solid var(--rule)}
+.composer form{display:flex;align-items:center;padding:6px 7px 6px 13px;margin-top:11px}
+.composer input{flex:1;min-width:0;font-size:14px}
+.composer form button{width:34px;height:34px;border-radius:8px}
+.composer small{display:block;margin-top:7px}
+.turn{font-size:14px;white-space:pre-wrap;margin-bottom:20px}
+.turn p{margin:0 0 10px auto;width:fit-content;max-width:90%;background:#e6f3ec;padding:10px 14px;border-radius:13px 13px 2px 13px}
+.turn small{font-weight:650;display:block;margin-bottom:5px;color:var(--green)}
+[role=alert]{background:#fff2e9;color:#8c3724;padding:10px;border-radius:9px;margin:10px 0;font-size:14px}
+dialog{margin:auto;width:min(480px,94%);padding:26px;color:var(--ink)}
+dialog::backdrop{background:#10362f55}
+dialog p,dialog pre{margin-top:15px}
+dialog a{color:var(--green);text-decoration:underline}
+dialog pre{font-size:13px;background:var(--mint);padding:10px;white-space:pre-wrap}
+.text-slate-400,.text-slate-300,.text-surface-200\/80{color:var(--muted)}
+.text-white{color:var(--ink)}
+.text-teal-300,.text-brand-300,.text-brand-400{color:var(--green)}
+.bg-slate-700{background:var(--mint)}
+.bg-teal-400{background:var(--green)}
+.bg-indigo-950{background:#fff6e7;border-color:#ebd9b5}
+.border-slate-700{border-color:var(--rule)}
+summary{color:var(--green)}
+details[open]>summary{font-weight:650}
+article h3{font:500 20px var(--serif)}
+@media(max-width:850px){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .tutor{position:static;max-height:none}
+  .wrap{width:min(94%,665px)}
+  h1{margin-top:27px}
+  .intro{font-size:14px;margin-bottom:21px}
+  .editor{padding:20px}
+  nav{gap:15px}
 }
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: 'Inter', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-  color: #e2e8f0;
-  min-height: 100vh;
-}
-
-/* ── Custom scrollbar ────────────────────────────────────────────── */
-
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.3);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.5);
-}
-
-/* ── Glassmorphism utilities ─────────────────────────────────────── */
-
-.glass {
-  background: rgba(30, 41, 59, 0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(99, 102, 241, 0.15);
-}
-
-.glass-dark {
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(99, 102, 241, 0.1);
-}
-
-/* ── Glow effects ────────────────────────────────────────────────── */
-
-.glow-sm {
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
-}
-
-.glow-md {
-  box-shadow: 0 0 30px rgba(99, 102, 241, 0.2);
-}
-
-/* ── Decorative blobs ────────────────────────────────────────────── */
-
-.blob {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.15;
-  pointer-events: none;
-  z-index: -1;
-}
-@layer components {
-  .btn {
-    @apply rounded-lg border border-indigo-400/40 px-3 py-2 text-sm text-indigo-100 hover:bg-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition;
-  }
-  .btn.primary, .btn[aria-pressed="true"] {
-    @apply bg-indigo-600 text-white hover:bg-indigo-500;
-  }
+@media(max-width:540px){
+  .logo{font-size:19px;gap:6px}
+  .logo span{width:31px;height:31px}
+  nav{gap:12px}
+  nav a,nav button:not(.btn){font-size:0;gap:0}
+  nav .btn{padding:6px 8px;font-size:12px}
+  .top .wrap{min-height:60px}
+  h2{font-size:16px}
+  .editor{padding:16px}
+  .steps{gap:12px}
+  .step label{font-size:13px;gap:4px}
+  .step button{padding:7px}
+  .drop small{font-size:11px}
+  .link{font-size:12px}
+  .tutor{height:570px}
+  .thread{padding:15px}
+  .workspace{gap:17px}
+  .btn{flex-shrink:0}
 }

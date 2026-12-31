@@ -1,0 +1,5 @@
+﻿const WordExtractor = require("word-extractor")
+const fs = require("node:fs")
+new WordExtractor().extract(fs.readFileSync(0))
+  .then(doc => process.stdout.write(doc.getBody().slice(0, 30001)))
+  .catch(() => { process.exitCode = 1 })

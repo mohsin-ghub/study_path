@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 interface SummaryViewProps {
   points: string[];
@@ -10,7 +10,7 @@ const SummaryView: React.FC<SummaryViewProps> = ({ points }) => {
   return (
     <div className="animate-slide-down mt-3">
       <h4 className="text-xs font-semibold uppercase tracking-wider text-brand-400 mb-2">
-        📝 Summary Notes
+        Summary notes
       </h4>
       <ul className="space-y-1.5">
         {points.map((point, i) => (

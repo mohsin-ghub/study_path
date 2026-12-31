@@ -12,6 +12,7 @@ from PIL import Image
 from pydantic import BaseModel, Field, StringConstraints
 from typing import Annotated
 
+from modules.notes import router
 from modules.ocr import extract_text_from_image
 from modules.parser import parse_syllabus
 from modules.planner import schedule
@@ -19,6 +20,7 @@ from modules.quiz import generate_quiz, terms
 from modules.summary import generate_summary
 
 app = FastAPI(title="Study Path", version="2.0")
+app.include_router(router)
 DB = Path(__file__).with_name("plans.sqlite3")
 Token = Annotated[str, Header(alias="X-Plan-Key", min_length=32, max_length=64)]
 
@@ -83,7 +85,7 @@ def generate_plan(req: Request):
     topics = [dict(id=t.id, title=t.title or "Notes", weight=t.weight, subtopics=t.subtopics,
                    summary=generate_summary(t.title, t.content), quiz=generate_quiz(t, vocabulary),
                    status="New", score=None, attempts=0) for t in parsed]
-    state = dict(today=1, total_days=req.days_left, minutes=minutes, topics=topics, plan=[],
+    state = dict(today=1, total_days=req.days_left, minutes=minutes, topics=topics, notes=req.syllabus_text, plan=[],
                  version=1, started=date.today().isoformat())
     schedule(state)
     key = secrets.token_urlsafe(32)

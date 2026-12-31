@@ -14,6 +14,7 @@ export interface Day {
   blocks: { id: number; minutes: number }[]
 }
 export interface Plan {
+  notes?: string
   key?: string
   started: string
   version: number

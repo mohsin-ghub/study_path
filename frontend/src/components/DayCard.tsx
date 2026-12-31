@@ -22,7 +22,7 @@ export default function DayCard({day, topics, today, update}: {
           <strong className="text-teal-300 whitespace-nowrap">{b.minutes} min</strong>
         </div>
         <p className="text-sm text-brand-300 mt-1">{t.status} {t.score !== null && ' · ' + t.score + '%'} {t.attempts > 0 && ' · Attempts ' + t.attempts}</p>
-        <SummaryView points={t.summary}/>
+        {quiz !== t.id && <SummaryView points={t.summary}/>}
         {current && <>
           <div className="flex gap-2 flex-wrap mt-4">
             {!!t.quiz.length && <button className="btn primary" onClick={() => setQuiz(quiz === t.id ? undefined : t.id)}>
